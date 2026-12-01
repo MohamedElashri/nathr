@@ -1,0 +1,2 @@
+option('tests', type: 'boolean', value: true, description: 'Build and register the test suite')
+option('fuzzers', type: 'boolean', value: false, description: 'Build the model-free Clang libFuzzer targets')

@@ -3,3 +3,5 @@
 /fixtures/local/
 /traces/local/
 __pycache__/
+
+/build-meson/

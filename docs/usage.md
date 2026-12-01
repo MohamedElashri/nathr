@@ -238,7 +238,26 @@ With `nathr serve` running, use `nathr bench --serve --workload mixed --concurre
 
 ### Build prerequisites
 
-Use x86-64 Linux with Git, Bash, Python 3.10+, CMake 3.25+, Ninja, GCC 12+ or Clang 16+, and ICU 70+ development headers (`libicu-dev` on Debian and Ubuntu). The setup script also needs `flock` and `curl` or `wget`.
+Use x86-64 Linux with Git, Bash, Python 3.10+, Meson 1.3+, Ninja, GCC 12+ or Clang 16+, and ICU 70+ development headers (`libicu-dev` on Debian and Ubuntu). CMake 3.25+ enables the CLI and relocated-package tests. The CMake-based `setup.sh` also needs `flock` and `curl` or `wget`.
+
+Clone the repository, then build and test from the checkout.
+
+```sh
+meson setup build-meson
+meson compile -C build-meson
+meson test -C build-meson --print-errorlogs
+```
+
+Run `./build-meson/nathr run /path/to/model.gguf` with an existing checkpoint.
+Use `-Dtests=false` to build just the library and CLI, or `-Dbuildtype=minsize -Ddebug=false`
+for size optimization. Keep downloaded models in the default user cache
+or set `NATHR_MODELS` to a shared location outside the build tree.
+[Model storage options](#models-and-cache)
+
+For a local installation, use `meson setup build-meson --prefix="$HOME/.local"`
+at initial configuration and `meson install -C build-meson` after compilation.
+Consumers can use `pkg-config --static --libs --cflags nathr` or CMake's
+`find_package(nathr CONFIG REQUIRED)` with `nathr::nathr`.
 
 `setup.sh` downloads the selected checkpoint, builds Nathr, and runs the tests.
 
@@ -248,16 +267,6 @@ cd nathr
 ./setup.sh qwen3
 ./build/release/nathr run --models-dir models/cache
 ```
-
-To build and test an existing checkout directly, run these commands from the repository root.
-
-```sh
-cmake --preset release
-cmake --build --preset release
-ctest --preset release
-```
-
-Run `./build/release/nathr run /path/to/model.gguf` with an existing checkpoint. For a local installation, run `cmake --install build/release --prefix "$PWD/build/install"` and use `./build/install/bin/nathr`. CMake consumers can use `find_package(nathr CONFIG REQUIRED)` and link `nathr::nathr`.
 
 ### Check model compatibility
 
